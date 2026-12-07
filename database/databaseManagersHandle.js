@@ -428,5 +428,16 @@ const managers = [
     id: 'monman1',
     notification: [],
     messages: []
+  },
+  {
+    userName: 'elenac',
+    role: 'tm',
+    area: 'area3',
+    password: '0106',
+    isAuth: false,
+    cinema: 'limena',
+    id: 'limman1',
+    notification: [],
+    messages: []
   }
 ]
