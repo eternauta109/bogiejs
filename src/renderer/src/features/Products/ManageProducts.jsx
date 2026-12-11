@@ -51,8 +51,9 @@ const ManageProducts = () => {
       type: 'number',
       // Usa renderCell per formattare il valore
       renderCell: (params) => {
-        const prezzo = params.value
-        const prezzoFormattato = `€${prezzo.toFixed(2)}` // Formatta con 2 decimali e simbolo €
+        // Il prezzo può arrivare dal DB come null, stringa vuota o stringa: non usare .toFixed alla cieca
+        const prezzo = Number(params.value)
+        const prezzoFormattato = Number.isFinite(prezzo) ? `€${prezzo.toFixed(2)}` : '—'
         return <Typography>{prezzoFormattato}</Typography>
       }
     },
@@ -123,10 +124,18 @@ const ManageProducts = () => {
       return
     }
 
-    // Controlla se esiste già un prodotto con lo stesso codice
+    const prezzo = Number(selectedProduct.prezzoVendita)
+    if (!selectedProduct.codice || !Number.isFinite(prezzo)) {
+      setErrorMessage('Inserisci un codice e un prezzo di vendita valido.')
+      setSnackbarOpen(true)
+      return
+    }
+
+    // Controlla se esiste già un ALTRO prodotto con lo stesso codice (vale anche in modifica)
     const existingProduct = products.find(
       (product) =>
-        product.codice === selectedProduct.codice && selectedProduct.idProduct === undefined
+        String(product.codice) === String(selectedProduct.codice) &&
+        product.idProduct !== selectedProduct.idProduct
     )
 
     if (existingProduct) {
@@ -141,7 +150,8 @@ const ManageProducts = () => {
     if (selectedProduct.idProduct) {
       dispatch(
         updateProductInDB({
-          ...selectedProduct
+          ...selectedProduct,
+          prezzoVendita: prezzo
         })
       )
     } else {
@@ -149,7 +159,7 @@ const ManageProducts = () => {
       dispatch(
         addProductToDB({
           ...selectedProduct,
-
+          prezzoVendita: prezzo,
           idProduct: 'prod-' + uuidv4()
         })
       )
@@ -185,13 +195,13 @@ const ManageProducts = () => {
 
       <Box sx={{ height: 400, width: '100%' }}>
         <DataGrid
-          rows={products ? products : ''}
+          rows={products || []}
           columns={columns}
           pageSize={5}
           rowsPerPageOptions={[5]}
           loading={loading}
           disableSelectionOnClick
-          getRowId={(row) => row.codice}
+          getRowId={(row) => row.idProduct}
         />
       </Box>
 

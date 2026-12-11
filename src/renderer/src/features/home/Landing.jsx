@@ -105,7 +105,7 @@ const Landing = () => {
         </Grid>
 
         {/* Card per "Aggiungere/modificare prodotti" */}
-        {(user.role === 'tm' || user.role === 'manager') && (
+        {(user.role === 'admin' || user.role === 'tm' || user.role === 'manager') && (
           <Grid item xs={12} md={4}>
             <Card
               sx={{
@@ -239,7 +239,7 @@ const Landing = () => {
         </Grid>
 
         {/* Card per "analisys trans" */}
-        {(user.role === 'tm' || user.role === 'manager') && (
+        {(user.role === 'admin' || user.role === 'tm' || user.role === 'manager') && (
           <Grid item xs={12} md={4}>
             <Card
               sx={{

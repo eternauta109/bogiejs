@@ -50,16 +50,16 @@ function NavBar() {
   const pages = [
     { name: 'Home', icon: <TopicIcon /> },
 
-    ...(user.role === 'tm' || user.role === 'manager'
+    ...(user.role === 'admin' || user.role === 'tm' || user.role === 'manager'
       ? [{ name: 'Gestione Prodotti', icon: <CalendarTodayIcon /> }]
       : []),
     { name: 'Rifornisci YumTrek', icon: <DashboardIcon /> },
     { name: 'carica spettacoli', icon: <MovieIcon /> },
     { name: 'cassa', icon: <PointOfSaleIcon /> },
-    ...(user.role === 'tm' || user.role === 'manager'
+    ...(user.role === 'admin' || user.role === 'tm' || user.role === 'manager'
       ? [{ name: 'analisi', icon: <RollerShadesClosed /> }]
       : []),
-    ...(user.role === 'tm' || user.role === 'manager'
+    ...(user.role === 'admin' || user.role === 'tm' || user.role === 'manager'
       ? [{ name: 'dashboard', icon: <ManageAccountsIcon /> }]
       : [])
   ]

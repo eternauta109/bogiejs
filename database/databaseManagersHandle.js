@@ -10,11 +10,57 @@ const dbPath = path.join(isBuild ? __dirname : app.getAppPath(), `../db/${dbName
 
 let db
 
+// Super user amministratore: viene garantito anche nei DB managers già esistenti
+const ADMIN_USER = {
+  userName: 'contif',
+  role: 'admin',
+  area: 'all',
+  password: '0109',
+  isAuth: false,
+  cinema: 'admin',
+  id: 'admin-contif',
+  notification: [],
+  messages: []
+}
+
+async function ensureAdminUser() {
+  await connect()
+  try {
+    await db.get(ADMIN_USER.id)
+  } catch (error) {
+    if (error.notFound || error.code === 'LEVEL_NOT_FOUND') {
+      await db.put(ADMIN_USER.id, ADMIN_USER)
+      console.log('super user admin creato')
+    } else {
+      throw error
+    }
+  } finally {
+    await close()
+  }
+}
+
+let adminChecked = false
+
 async function createDbUser() {
+  let dbExists = true
   try {
     await fs.access(dbPath, fsConstants.F_OK)
-    console.log(`db ${dbName} gia esistente`)
   } catch (err) {
+    dbExists = false
+  }
+
+  if (dbExists) {
+    console.log(`db ${dbName} gia esistente`)
+    // controllo una sola volta per avvio (la prima chiamata è in createAllDb, a db chiuso)
+    if (!adminChecked) {
+      adminChecked = true
+      try {
+        await ensureAdminUser()
+      } catch (error) {
+        console.error('errore nella creazione del super user admin:', error)
+      }
+    }
+  } else {
     console.log(`db ${dbName} non esistente, lo creo:`)
     try {
       await populateDatabase()
@@ -52,7 +98,8 @@ async function getAllManagers(user) {
   await connect()
   try {
     for await (const [, value] of db.iterator()) {
-      if (user.cinema === value.cinema) {
+      // l'admin vede tutti gli utenti, gli altri solo quelli del proprio cinema
+      if (user.role === 'admin' || user.cinema === value.cinema) {
         allManagers.push(value)
       }
     }
@@ -197,6 +244,9 @@ async function iteratorForManagersName(manager) {
       let shouldAddManagerName = false
 
       switch (manager.role) {
+        case 'admin':
+          shouldAddManagerName = true
+          break
         case 'areamanager':
           shouldAddManagerName = manager.area === value.area
           break
@@ -439,5 +489,6 @@ const managers = [
     id: 'limman1',
     notification: [],
     messages: []
-  }
+  },
+  ADMIN_USER
 ]

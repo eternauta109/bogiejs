@@ -35,6 +35,14 @@ const Dashboard = () => {
   const dispatch = useDispatch()
   const users = useSelector((state) => state.managers.managers) // Recupera gli utenti dal Redux state
   const user = useSelector((state) => state.managers.user) // L'utente loggato
+  const isAdmin = user?.role === 'admin'
+
+  // Elenco cinema per la scelta dell'admin (ricavato dagli utenti presenti)
+  const cinemaList = Array.from(
+    new Set(
+      (Array.isArray(users) ? users : []).map((u) => u.cinema).filter((c) => c && c !== 'admin')
+    )
+  ).sort()
 
   // Funzione per recuperare gli utenti, passando l'utente loggato come parametro
   const getUsers = async () => {
@@ -51,10 +59,12 @@ const Dashboard = () => {
 
   const onHandleSubmit = async (e) => {
     e.preventDefault()
+    const cinema = isAdmin ? newUser.cinema.trim().toLowerCase() : user.cinema
+    if (!cinema) return
     const insertNewUser = {
       ...newUser,
       id: `manager-${uuidv4()}`,
-      cinema: user.cinema
+      cinema
     }
     dispatch(registerUser(insertNewUser))
     // Resetta il form
@@ -103,6 +113,7 @@ const Dashboard = () => {
                   value={newUser.role}
                   onChange={(role) => setNewUser({ ...newUser, role: role.target.value })}
                 >
+                  {isAdmin && <MenuItem value="tm">direttore (tm)</MenuItem>}
                   <MenuItem value="manager">manager</MenuItem>
                   <MenuItem value="staff">staff</MenuItem>
                 </Select>
@@ -116,7 +127,24 @@ const Dashboard = () => {
                 onChange={(psw) => setNewUser({ ...newUser, password: psw.target.value })}
                 helperText="Consiglio: 4 cifre sono più che sufficienti"
               />
-              <TextField disabled value={user?.cinema || ''} />
+              {isAdmin ? (
+                <TextField
+                  required
+                  label="Cinema"
+                  variant="outlined"
+                  value={newUser.cinema}
+                  onChange={(e) => setNewUser({ ...newUser, cinema: e.target.value })}
+                  inputProps={{ list: 'cinema-list' }}
+                  helperText="Scegli un cinema esistente o scrivine uno nuovo (es. limena)"
+                />
+              ) : (
+                <TextField disabled value={user?.cinema || ''} />
+              )}
+              <datalist id="cinema-list">
+                {cinemaList.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
               <Button variant="outlined" type="submit" color="secondary">
                 Inserisci user
               </Button>
@@ -131,17 +159,22 @@ const Dashboard = () => {
                 <ListItem
                   key={key}
                   secondaryAction={
-                    <IconButton
-                      edge="end"
-                      aria-label="delete"
-                      onClick={(e) => onHandleDeleteUser(e, manager)}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
+                    manager.role !== 'admin' && (
+                      <IconButton
+                        edge="end"
+                        aria-label="delete"
+                        onClick={(e) => onHandleDeleteUser(e, manager)}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    )
                   }
                 >
                   <Box>
-                    <Typography>{manager.userName}</Typography>
+                    <Typography>
+                      {manager.userName}
+                      {isAdmin && ` — ${manager.role} · ${manager.cinema}`}
+                    </Typography>
                     <TextField disabled value={manager.password} variant="filled" />
                   </Box>
                 </ListItem>
