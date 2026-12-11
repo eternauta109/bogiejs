@@ -15,7 +15,6 @@ export const loginUser = createAsyncThunk('managers/loginUser', async (credentia
 
 // Definizione di un'azione asincrona per registrare un nuovo user
 export const registerUser = createAsyncThunk('managers/registerUser', async (user, thunkAPI) => {
-  console.log('register user reducer:', user)
   try {
     await window.api.addNewUser(user)
     return user
@@ -26,7 +25,6 @@ export const registerUser = createAsyncThunk('managers/registerUser', async (use
 
 // Definizione di un'azione asincrona per cancellare un user
 export const deleteUser = createAsyncThunk('managers/deleteUser', async (userId, thunkAPI) => {
-  console.log('register user reducer:', userId)
   try {
     await window.api.deleteThisManager(userId)
     return userId
@@ -42,7 +40,6 @@ export const fetchUsers = createAsyncThunk('managers/fetchUsers', async (user, t
     if (!Array.isArray(usersList)) {
       return [] // Assicura che sia sempre un array
     }
-    console.log('manager list', usersList)
     return usersList
   } catch (error) {
     return thunkAPI.rejectWithValue({ error: error.message })
@@ -74,7 +71,6 @@ const managersSlice = createSlice({
         // Inserisci i dati restituiti da loginUser
 
         state.user = action.payload.managerFound // Imposta user con managerFound dal payload
-        console.log('connect to db successful:', action.payload)
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false

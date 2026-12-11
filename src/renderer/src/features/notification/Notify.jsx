@@ -32,12 +32,9 @@ const style = {
 
 export const Notify = ({ onHandleClose, open, notify, user, deleteNotify }) => {
   const handleCancelNotify = async (e, notifyId) => {
-    console.log(notifyId, user)
     try {
       const newNotify = await window.api.deleteThisNotify({ notifyId, userId: user.user.id })
-      console.log('array notifiche aggiornato è tornato a Notify cosi', newNotify)
       deleteNotify(newNotify)
-      console.log('user aggiornato', user)
     } catch (error) {
       console.error('Notify: delete notify error:', error)
     }

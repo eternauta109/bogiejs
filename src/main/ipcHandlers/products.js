@@ -3,7 +3,6 @@ const { insertProduct, getAllProducts, deleteProduct } = require('../../database
 
 export function handleProductsIpc(ipcMain) {
   ipcMain.handle('addProductToDB', async (event, args) => {
-    console.log('MAIN: prodotto da inserire in db', args)
     try {
       await insertProduct(args)
     } catch (error) {
@@ -22,7 +21,6 @@ export function handleProductsIpc(ipcMain) {
   })
 
   ipcMain.handle('deleteProductFromDB', async (_, args) => {
-    console.log('id da cancellare in main', args)
     try {
       return await deleteProduct(args)
     } catch (error) {

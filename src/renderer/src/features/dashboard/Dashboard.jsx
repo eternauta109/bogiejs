@@ -21,6 +21,7 @@ import {
 import { registerUser, fetchUsers, deleteUser } from '../../store/reducers/managers'
 import { v4 as uuidv4 } from 'uuid'
 import DeleteIcon from '@mui/icons-material/Delete'
+import ArchiveTransactions from './ArchiveTransactions'
 
 const Dashboard = () => {
   const [newUser, setNewUser] = useState({
@@ -83,7 +84,6 @@ const Dashboard = () => {
     e.preventDefault()
     dispatch(deleteUser(manager.id))
 
-    console.log('dashboard cancellazione user', manager.userName)
   }
 
   return (
@@ -185,6 +185,7 @@ const Dashboard = () => {
           </List>
         </CardContent>
       </Card>
+      <ArchiveTransactions />
     </Container>
   )
 }

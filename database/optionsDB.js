@@ -1,4 +1,5 @@
 const { Level } = require('level')
+const { exclusiveExports } = require('./exclusive')
 const path = require('path')
 const fs = require('fs').promises
 const { app } = require('electron')
@@ -193,7 +194,7 @@ function close() {
   })
 }
 
-module.exports = {
+module.exports = exclusiveExports({
   createDbOptions,
   getAllOptions
-}
+})

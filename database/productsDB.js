@@ -1,4 +1,5 @@
 const { Level } = require('level')
+const { exclusiveExports } = require('./exclusive')
 const path = require('path')
 const fs = require('fs').promises
 const fsConstants = require('fs').constants
@@ -8,7 +9,6 @@ const { app } = require('electron')
 const dbName = 'products'
 const isBuild = process.env.NODE_ENV === 'production'
 const dbPath = path.join(isBuild ? __dirname : app.getAppPath(), `../db/${dbName}`)
-console.log('nuova path', dbPath)
 
 let db
 
@@ -74,7 +74,6 @@ async function getNextId() {
     try {
       currentId = await db.get('productCounter')
       currentId = parseInt(currentId, 10) // Converti l'ID in un numero intero
-      console.log('prima volta productCounter', currentId)
     } catch (error) {
       if (error.notFound) {
         currentId = 0 // Inizia da 0 se il contatore non è stato ancora creato
@@ -86,7 +85,6 @@ async function getNextId() {
 
     // Incrementa il contatore di uno
     const nextId = currentId + 1
-    console.log('id prodotto aumentato:', nextId)
     await db.put('productCounter', nextId.toString()) // Salva il nuovo valore del contatore
 
     return nextId
@@ -97,7 +95,6 @@ async function getNextId() {
 }
 
 async function insertProduct(value) {
-  console.log('prodotto arrivato nel db:', value)
   const serializeProd = JSON.stringify({
     ...value
   })
@@ -172,9 +169,9 @@ function close() {
   })
 }
 
-module.exports = {
+module.exports = exclusiveExports({
   insertProduct,
   createDbProducts,
   getAllProducts,
   deleteProduct
-}
+})

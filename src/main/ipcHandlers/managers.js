@@ -6,11 +6,15 @@ const {
   getManagerByCredentials,
   deleteThisNotify
 } = require('../../database/databaseManagersHandle')
+import { setCurrentUser, clearCurrentUser } from '../session'
 
 export function handleManagerIpc(ipcMain) {
+  ipcMain.handle('logout', async () => {
+    clearCurrentUser()
+  })
+
   ipcMain.handle('addNewUser', async (event, args) => {
     try {
-      console.log('main addNewUser args ', args)
       return await addNewUser({ ...args })
     } catch (error) {
       console.error('main: addNewUser: error: ', error)
@@ -20,7 +24,6 @@ export function handleManagerIpc(ipcMain) {
 
   ipcMain.handle('deleteThisManager', async (event, args) => {
     try {
-      console.log('main deleteThisManager args ', args)
       return await deleteThisManager(args)
     } catch (error) {
       console.error('main: deleteThisManager: error: ', error)
@@ -30,7 +33,6 @@ export function handleManagerIpc(ipcMain) {
 
   ipcMain.handle('getUsersFromDB', async (event, args) => {
     try {
-      console.log('main getUsersFromDB', args)
       return await getAllManagers(args)
     } catch (error) {
       console.error('main: getUsersFromDB: error: ', error)
@@ -41,7 +43,7 @@ export function handleManagerIpc(ipcMain) {
   ipcMain.handle('login', async (event, args) => {
     try {
       const returnManager = await getManagerByCredentials(args.userName, args.password)
-      console.log('main: manager login: ipcMain del main', returnManager)
+      setCurrentUser(returnManager?.managerFound)
       return returnManager
     } catch (error) {
       console.error('main: login: error: ', error)
@@ -51,10 +53,6 @@ export function handleManagerIpc(ipcMain) {
 
   ipcMain.handle('deleteThisNotify', async (event, args) => {
     try {
-      console.log(
-        'sono in main e mando questa notifica da cancellare al lla funzione che gestisce il db manager',
-        args
-      )
       return await deleteThisNotify(args)
     } catch (error) {
       console.error('main: deleteThisNotify: error: ', error)

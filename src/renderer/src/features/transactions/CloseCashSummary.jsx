@@ -96,7 +96,6 @@ const CloseCashSummary = () => {
     const newTotalRealCash = calculateTotalRealCash(newCashCount)
 
     const diff = newTotalRealCash - groupedTransactions[user].totalCash
-    console.log()
     setAspettato(groupedTransactions[user].totalCash)
     setDifference(diff)
 

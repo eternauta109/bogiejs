@@ -88,7 +88,6 @@ const Supplies = () => {
   // Gestisci i cambiamenti nei campi di input
   const handleInputChange = (e) => {
     const { name, value } = e.target
-    console.log(name, value)
     if (name === 'supplyName') {
       // Trova il prodotto corrispondente basato sul nome selezionato
       const selectedProduct = products.find((product) => product.nomeProdotto === value)
@@ -130,14 +129,12 @@ const Supplies = () => {
         // Modifica la supply esistente
 
         await dispatch(updateSupplyInDB(newSupply)).unwrap()
-        console.log('Supply aggiornata:', newSupply)
       } else {
         // Aggiungi una nuova supply
         const supplyToSave = {
           ...newSupply,
           supplyId: 'supply-' + uuidv4()
         }
-        console.log('supplyToSave:', supplyToSave)
         await dispatch(addSupplyToDB(supplyToSave)).unwrap()
       }
 
@@ -152,7 +149,6 @@ const Supplies = () => {
 
   // Imposta la supply per la modifica
   const handleEditSupply = (supply) => {
-    console.log('vuoi modficare questo supply:', supply)
     setEditing(true)
     setNewSupply({
       ...supply
@@ -163,7 +159,6 @@ const Supplies = () => {
   const handleDeleteSupply = async (supplyId) => {
     try {
       await dispatch(deleteSupplyFromDB(supplyId)).unwrap()
-      console.log('Supply eliminata con successo:', supplyId)
       setOpenSnackBar(true) // Mostra snackbar di successo
     } catch (error) {
       console.error('Errore durante l eliminazione della supply:', error)
@@ -183,13 +178,11 @@ const Supplies = () => {
 
   useEffect(() => {
     // Carica i prodotti e le supplies dallo store quando il componente si monta
-    console.log('supplies in use effect dispatch', supplies)
     dispatch(fetchSupplies())
   }, [dispatch])
 
   useEffect(() => {
     // Carica i prodotti e le supplies dallo store quando il componente si monta
-    console.log('supplies in use effect lenght', supplies)
   }, [supplies])
 
   return (

@@ -141,6 +141,7 @@ function NavBar() {
   }
 
   const handleLogout = () => {
+    window.api.logout()
     dispatch(logOut())
     navigate('/')
   }

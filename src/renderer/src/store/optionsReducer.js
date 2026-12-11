@@ -113,7 +113,6 @@ const optionsReducer = (state, action) => {
   const { type, payload } = action
   switch (type) {
     case 'SET_OPTIONS':
-      console.log('optionsReducer: SET_OPTIONS: state, action', state, action)
       return { ...payload }
 
     default:

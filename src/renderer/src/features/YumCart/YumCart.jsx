@@ -28,7 +28,6 @@ const YumCart = () => {
   const handleCloseCardOpenDialog = () => setCardPaymentDialogOpen(false)
 
   const handlePayment = (payment) => {
-    console.log(payment)
     if (cart.length === 0) return
     const transactionId = 'trans-' + uuidv4()
     const newCart = cart.map((item) => ({

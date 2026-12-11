@@ -71,16 +71,13 @@ export default function Login() {
         openSnack()
       }
     } catch (error) {
-      console.log('handle submit error in login:', error)
+      console.error('Errore nel login:', error)
     }
   }
 
   useEffect(() => {
-    console.log('User nel useEffect del Login', user)
-
     // Redirige l'utente autenticato al calendario
     if (user?.isAuth) {
-      console.log('qui autenticato', user)
       navigate('/landing')
     }
   }, [user, navigate])

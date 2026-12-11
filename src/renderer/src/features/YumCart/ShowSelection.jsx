@@ -38,7 +38,6 @@ const ShowSelection = ({ selectedShow, setSelectedShow, attendance, setAttendanc
         <Select
           value={selectedShow !== null && selectedShow !== undefined ? selectedShow : ''}
           onChange={(e) => {
-            console.log(e.target.value)
             setSelectedShow(e.target.value)
           }}
           displayEmpty

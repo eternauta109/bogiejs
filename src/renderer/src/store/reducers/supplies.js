@@ -42,7 +42,6 @@ export const deleteSupplyFromDB = createAsyncThunk(
 export const addSupplyToDB = createAsyncThunk(
   'supplies/addSupplyToDB',
   async (supply, thunkAPI) => {
-    console.log('supply in supplies slices:', supply)
     try {
       await window.api.addSupplyToDB(supply) // Assumi che questa chiamata salvi la supply su LevelDB
       return supply
@@ -70,7 +69,6 @@ const suppliesSlice = createSlice({
       .addCase(fetchSupplies.fulfilled, (state, action) => {
         state.loading = false
         state.supplies = action.payload
-        console.log('fetchSupplies', Array.from(state.supplies))
       })
       .addCase(fetchSupplies.rejected, (state, action) => {
         state.loading = false
@@ -94,12 +92,9 @@ const suppliesSlice = createSlice({
       //upDatesupply
       .addCase(updateSupplyInDB.fulfilled, (state, action) => {
         const index = state.supplies.findIndex(
-          (supply) => (
-            console.log('supplyyyy', supply), supply.supplyId === action.payload.supplyId
-          )
+          (supply) => supply.supplyId === action.payload.supplyId
         )
         if (index !== -1) {
-          console.log('aggiorno singolo index di supplies', index)
           state.supplies[index] = action.payload
         }
       })

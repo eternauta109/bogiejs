@@ -74,7 +74,6 @@ function createWindow() {
   if (process.env.NODE_ENV === 'production') {
     // Blocca tutte le richieste di rete, eccetto quelle locali
     mainWindow.webContents.session.webRequest.onBeforeRequest((details, callback) => {
-      console.log('Richiesta URL:', details.url)
 
       if (
         details.url.startsWith('http://localhost') ||

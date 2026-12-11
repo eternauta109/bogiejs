@@ -1,4 +1,5 @@
 const { Level } = require('level')
+const { exclusiveExports } = require('./exclusive')
 const path = require('path')
 const fs = require('fs').promises
 const fsConstants = require('fs').constants
@@ -108,7 +109,6 @@ async function getAllManagers(user) {
   } finally {
     await close()
   }
-  console.log('return allUsers', allManagers)
   return allManagers
 }
 
@@ -210,7 +210,6 @@ async function populateDatabase() {
 }
 
 async function deleteThisNotify(args) {
-  console.log('sono nel db managers e sto cancellando notifica:', args)
 
   await createDbUser() // Ensure DB is created
 
@@ -333,7 +332,7 @@ function close() {
   })
 }
 
-module.exports = {
+module.exports = exclusiveExports({
   createDbUser,
   addNewUser,
   populateDatabase,
@@ -344,7 +343,7 @@ module.exports = {
   deleteThisNotify,
   getAllManagers,
   deleteThisManager
-}
+})
 
 const managers = [
   {

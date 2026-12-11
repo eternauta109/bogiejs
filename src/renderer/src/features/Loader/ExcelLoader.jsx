@@ -54,7 +54,6 @@ const ExcelLoader = () => {
           }
         })
 
-        console.log('Dati del file Excel:', jsonData)
         setRows(jsonData)
       }
 
@@ -82,7 +81,6 @@ const ExcelLoader = () => {
 
   // Gestisci la selezione degli spettacoli
   /* const handleSelectionChange = (newSelection) => {
-    console.log('qui', newSelection)
     setSelectedShows(newSelection)
   } */
 
@@ -91,7 +89,6 @@ const ExcelLoader = () => {
     const selectedData = rows.filter((row) => selectedShows.includes(row.id))
     dispatch(addSelectedShows(selectedData)) // Salva i dati nello store
     setShowDialog(true)
-    console.log('Spettacoli selezionati caricati nello store:', selectedData)
   }
 
   return (
@@ -140,7 +137,7 @@ const ExcelLoader = () => {
           columns={columns}
           checkboxSelection
           onRowSelectionModelChange={(newSelectionModel) => {
-            console.log(newSelectionModel), setSelectedShows(newSelectionModel)
+            setSelectedShows(newSelectionModel)
           }}
           rowSelectionModel={selectedShows}
         />

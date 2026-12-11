@@ -33,11 +33,9 @@ const countProductsBySupplyName = (transactionItems) => {
 const HistoricalTransactionsGrouped = ({ transactions }) => {
   const groupedTransactions = groupTransactionsByTransactionId(transactions)
   const dispatch = useDispatch()
-  console.log(groupedTransactions)
 
   const onDeleteTransaction = (transId) => {
     dispatch(deleteTransactionFromDB(transId))
-    console.log(transId)
   }
   return (
     <Box>

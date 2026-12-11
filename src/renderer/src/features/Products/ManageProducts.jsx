@@ -113,7 +113,6 @@ const ManageProducts = () => {
 
   // Funzione per salvare il prodotto (aggiunta o modifica)
   const handleSaveProduct = () => {
-    console.log(selectedProduct.category)
     if (!selectedProduct.category) {
       // Mostra un messaggio di errore se il codice è già presente
       setErrorMessage(
@@ -176,7 +175,6 @@ const ManageProducts = () => {
   //carica i prodotti da un file excel
 
   useEffect(() => {
-    console.log('useeffect MAnageProd.:', products)
     // Recupera i prodotti quando il componente si monta
     dispatch(fetchProducts())
   }, [dispatch])

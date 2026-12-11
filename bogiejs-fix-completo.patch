@@ -1,0 +1,307 @@
+diff --git a/database/databaseManagersHandle.js b/database/databaseManagersHandle.js
+index adce88b..5432ffc 100644
+--- a/database/databaseManagersHandle.js
++++ b/database/databaseManagersHandle.js
+@@ -10,11 +10,57 @@ const dbPath = path.join(isBuild ? __dirname : app.getAppPath(), `../db/${dbName
+ 
+ let db
+ 
++// Super user amministratore: viene garantito anche nei DB managers già esistenti
++const ADMIN_USER = {
++  userName: 'contif',
++  role: 'admin',
++  area: 'all',
++  password: '0109',
++  isAuth: false,
++  cinema: 'admin',
++  id: 'admin-contif',
++  notification: [],
++  messages: []
++}
++
++async function ensureAdminUser() {
++  await connect()
++  try {
++    await db.get(ADMIN_USER.id)
++  } catch (error) {
++    if (error.notFound || error.code === 'LEVEL_NOT_FOUND') {
++      await db.put(ADMIN_USER.id, ADMIN_USER)
++      console.log('super user admin creato')
++    } else {
++      throw error
++    }
++  } finally {
++    await close()
++  }
++}
++
++let adminChecked = false
++
+ async function createDbUser() {
++  let dbExists = true
+   try {
+     await fs.access(dbPath, fsConstants.F_OK)
+-    console.log(`db ${dbName} gia esistente`)
+   } catch (err) {
++    dbExists = false
++  }
++
++  if (dbExists) {
++    console.log(`db ${dbName} gia esistente`)
++    // controllo una sola volta per avvio (la prima chiamata è in createAllDb, a db chiuso)
++    if (!adminChecked) {
++      adminChecked = true
++      try {
++        await ensureAdminUser()
++      } catch (error) {
++        console.error('errore nella creazione del super user admin:', error)
++      }
++    }
++  } else {
+     console.log(`db ${dbName} non esistente, lo creo:`)
+     try {
+       await populateDatabase()
+@@ -52,7 +98,8 @@ async function getAllManagers(user) {
+   await connect()
+   try {
+     for await (const [, value] of db.iterator()) {
+-      if (user.cinema === value.cinema) {
++      // l'admin vede tutti gli utenti, gli altri solo quelli del proprio cinema
++      if (user.role === 'admin' || user.cinema === value.cinema) {
+         allManagers.push(value)
+       }
+     }
+@@ -197,6 +244,9 @@ async function iteratorForManagersName(manager) {
+       let shouldAddManagerName = false
+ 
+       switch (manager.role) {
++        case 'admin':
++          shouldAddManagerName = true
++          break
+         case 'areamanager':
+           shouldAddManagerName = manager.area === value.area
+           break
+@@ -439,5 +489,6 @@ const managers = [
+     id: 'limman1',
+     notification: [],
+     messages: []
+-  }
++  },
++  ADMIN_USER
+ ]
+diff --git a/src/renderer/src/features/NavBar.jsx b/src/renderer/src/features/NavBar.jsx
+index e7e99f9..6b52a0a 100644
+--- a/src/renderer/src/features/NavBar.jsx
++++ b/src/renderer/src/features/NavBar.jsx
+@@ -50,16 +50,16 @@ function NavBar() {
+   const pages = [
+     { name: 'Home', icon: <TopicIcon /> },
+ 
+-    ...(user.role === 'tm' || user.role === 'manager'
++    ...(user.role === 'admin' || user.role === 'tm' || user.role === 'manager'
+       ? [{ name: 'Gestione Prodotti', icon: <CalendarTodayIcon /> }]
+       : []),
+     { name: 'Rifornisci YumTrek', icon: <DashboardIcon /> },
+     { name: 'carica spettacoli', icon: <MovieIcon /> },
+     { name: 'cassa', icon: <PointOfSaleIcon /> },
+-    ...(user.role === 'tm' || user.role === 'manager'
++    ...(user.role === 'admin' || user.role === 'tm' || user.role === 'manager'
+       ? [{ name: 'analisi', icon: <RollerShadesClosed /> }]
+       : []),
+-    ...(user.role === 'tm' || user.role === 'manager'
++    ...(user.role === 'admin' || user.role === 'tm' || user.role === 'manager'
+       ? [{ name: 'dashboard', icon: <ManageAccountsIcon /> }]
+       : [])
+   ]
+diff --git a/src/renderer/src/features/Products/ManageProducts.jsx b/src/renderer/src/features/Products/ManageProducts.jsx
+index 313e2dd..6d2b688 100644
+--- a/src/renderer/src/features/Products/ManageProducts.jsx
++++ b/src/renderer/src/features/Products/ManageProducts.jsx
+@@ -51,8 +51,9 @@ const ManageProducts = () => {
+       type: 'number',
+       // Usa renderCell per formattare il valore
+       renderCell: (params) => {
+-        const prezzo = params.value
+-        const prezzoFormattato = `€${prezzo.toFixed(2)}` // Formatta con 2 decimali e simbolo €
++        // Il prezzo può arrivare dal DB come null, stringa vuota o stringa: non usare .toFixed alla cieca
++        const prezzo = Number(params.value)
++        const prezzoFormattato = Number.isFinite(prezzo) ? `€${prezzo.toFixed(2)}` : '—'
+         return <Typography>{prezzoFormattato}</Typography>
+       }
+     },
+@@ -123,10 +124,18 @@ const ManageProducts = () => {
+       return
+     }
+ 
+-    // Controlla se esiste già un prodotto con lo stesso codice
++    const prezzo = Number(selectedProduct.prezzoVendita)
++    if (!selectedProduct.codice || !Number.isFinite(prezzo)) {
++      setErrorMessage('Inserisci un codice e un prezzo di vendita valido.')
++      setSnackbarOpen(true)
++      return
++    }
++
++    // Controlla se esiste già un ALTRO prodotto con lo stesso codice (vale anche in modifica)
+     const existingProduct = products.find(
+       (product) =>
+-        product.codice === selectedProduct.codice && selectedProduct.idProduct === undefined
++        String(product.codice) === String(selectedProduct.codice) &&
++        product.idProduct !== selectedProduct.idProduct
+     )
+ 
+     if (existingProduct) {
+@@ -141,7 +150,8 @@ const ManageProducts = () => {
+     if (selectedProduct.idProduct) {
+       dispatch(
+         updateProductInDB({
+-          ...selectedProduct
++          ...selectedProduct,
++          prezzoVendita: prezzo
+         })
+       )
+     } else {
+@@ -149,7 +159,7 @@ const ManageProducts = () => {
+       dispatch(
+         addProductToDB({
+           ...selectedProduct,
+-
++          prezzoVendita: prezzo,
+           idProduct: 'prod-' + uuidv4()
+         })
+       )
+@@ -185,13 +195,13 @@ const ManageProducts = () => {
+ 
+       <Box sx={{ height: 400, width: '100%' }}>
+         <DataGrid
+-          rows={products ? products : ''}
++          rows={products || []}
+           columns={columns}
+           pageSize={5}
+           rowsPerPageOptions={[5]}
+           loading={loading}
+           disableSelectionOnClick
+-          getRowId={(row) => row.codice}
++          getRowId={(row) => row.idProduct}
+         />
+       </Box>
+ 
+diff --git a/src/renderer/src/features/dashboard/Dashboard.jsx b/src/renderer/src/features/dashboard/Dashboard.jsx
+index 2e0005b..b844bf4 100644
+--- a/src/renderer/src/features/dashboard/Dashboard.jsx
++++ b/src/renderer/src/features/dashboard/Dashboard.jsx
+@@ -35,6 +35,14 @@ const Dashboard = () => {
+   const dispatch = useDispatch()
+   const users = useSelector((state) => state.managers.managers) // Recupera gli utenti dal Redux state
+   const user = useSelector((state) => state.managers.user) // L'utente loggato
++  const isAdmin = user?.role === 'admin'
++
++  // Elenco cinema per la scelta dell'admin (ricavato dagli utenti presenti)
++  const cinemaList = Array.from(
++    new Set(
++      (Array.isArray(users) ? users : []).map((u) => u.cinema).filter((c) => c && c !== 'admin')
++    )
++  ).sort()
+ 
+   // Funzione per recuperare gli utenti, passando l'utente loggato come parametro
+   const getUsers = async () => {
+@@ -51,10 +59,12 @@ const Dashboard = () => {
+ 
+   const onHandleSubmit = async (e) => {
+     e.preventDefault()
++    const cinema = isAdmin ? newUser.cinema.trim().toLowerCase() : user.cinema
++    if (!cinema) return
+     const insertNewUser = {
+       ...newUser,
+       id: `manager-${uuidv4()}`,
+-      cinema: user.cinema
++      cinema
+     }
+     dispatch(registerUser(insertNewUser))
+     // Resetta il form
+@@ -103,6 +113,7 @@ const Dashboard = () => {
+                   value={newUser.role}
+                   onChange={(role) => setNewUser({ ...newUser, role: role.target.value })}
+                 >
++                  {isAdmin && <MenuItem value="tm">direttore (tm)</MenuItem>}
+                   <MenuItem value="manager">manager</MenuItem>
+                   <MenuItem value="staff">staff</MenuItem>
+                 </Select>
+@@ -116,7 +127,24 @@ const Dashboard = () => {
+                 onChange={(psw) => setNewUser({ ...newUser, password: psw.target.value })}
+                 helperText="Consiglio: 4 cifre sono più che sufficienti"
+               />
+-              <TextField disabled value={user?.cinema || ''} />
++              {isAdmin ? (
++                <TextField
++                  required
++                  label="Cinema"
++                  variant="outlined"
++                  value={newUser.cinema}
++                  onChange={(e) => setNewUser({ ...newUser, cinema: e.target.value })}
++                  inputProps={{ list: 'cinema-list' }}
++                  helperText="Scegli un cinema esistente o scrivine uno nuovo (es. limena)"
++                />
++              ) : (
++                <TextField disabled value={user?.cinema || ''} />
++              )}
++              <datalist id="cinema-list">
++                {cinemaList.map((c) => (
++                  <option key={c} value={c} />
++                ))}
++              </datalist>
+               <Button variant="outlined" type="submit" color="secondary">
+                 Inserisci user
+               </Button>
+@@ -131,17 +159,22 @@ const Dashboard = () => {
+                 <ListItem
+                   key={key}
+                   secondaryAction={
+-                    <IconButton
+-                      edge="end"
+-                      aria-label="delete"
+-                      onClick={(e) => onHandleDeleteUser(e, manager)}
+-                    >
+-                      <DeleteIcon />
+-                    </IconButton>
++                    manager.role !== 'admin' && (
++                      <IconButton
++                        edge="end"
++                        aria-label="delete"
++                        onClick={(e) => onHandleDeleteUser(e, manager)}
++                      >
++                        <DeleteIcon />
++                      </IconButton>
++                    )
+                   }
+                 >
+                   <Box>
+-                    <Typography>{manager.userName}</Typography>
++                    <Typography>
++                      {manager.userName}
++                      {isAdmin && ` — ${manager.role} · ${manager.cinema}`}
++                    </Typography>
+                     <TextField disabled value={manager.password} variant="filled" />
+                   </Box>
+                 </ListItem>
+diff --git a/src/renderer/src/features/home/Landing.jsx b/src/renderer/src/features/home/Landing.jsx
+index 669ef5a..1c4affb 100644
+--- a/src/renderer/src/features/home/Landing.jsx
++++ b/src/renderer/src/features/home/Landing.jsx
+@@ -105,7 +105,7 @@ const Landing = () => {
+         </Grid>
+ 
+         {/* Card per "Aggiungere/modificare prodotti" */}
+-        {(user.role === 'tm' || user.role === 'manager') && (
++        {(user.role === 'admin' || user.role === 'tm' || user.role === 'manager') && (
+           <Grid item xs={12} md={4}>
+             <Card
+               sx={{
+@@ -239,7 +239,7 @@ const Landing = () => {
+         </Grid>
+ 
+         {/* Card per "analisys trans" */}
+-        {(user.role === 'tm' || user.role === 'manager') && (
++        {(user.role === 'admin' || user.role === 'tm' || user.role === 'manager') && (
+           <Grid item xs={12} md={4}>
+             <Card
+               sx={{

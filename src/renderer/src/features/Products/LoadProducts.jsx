@@ -34,7 +34,6 @@ const LoadProducts = () => {
             tab: row.getCell(8).value,
             idProduct: 'prod-' + uuidv4()
           }
-          console.log(product)
           if (product.codice && product.nomeProdotto && !isNaN(product.prezzoVendita)) {
             // Aggiungi solo prodotti validi
             productsData.push(product)
@@ -44,7 +43,6 @@ const LoadProducts = () => {
 
       // Effettua il dispatch dei prodotti al DB
       if (productsData.length > 0) {
-        console.log(productsData)
         for (const product of productsData) {
           await dispatch(addProductToDB(product)) // Dispatch asincrono uno alla volta
         }

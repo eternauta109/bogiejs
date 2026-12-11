@@ -1,4 +1,5 @@
 const { Level } = require('level')
+const { exclusiveExports } = require('./exclusive')
 const path = require('path')
 const fs = require('fs').promises
 const fsConstants = require('fs').constants
@@ -8,7 +9,6 @@ const { app } = require('electron')
 const dbName = 'supplies'
 const isBuild = process.env.NODE_ENV === 'supplieion'
 const dbPath = path.join(isBuild ? __dirname : app.getAppPath(), `../db/${dbName}`)
-console.log('nuova path', dbPath)
 
 let db
 
@@ -40,7 +40,6 @@ async function getAllSupplies() {
   try {
     for await (const [key, value] of db.iterator()) {
       const parsedEvent = JSON.parse(value)
-      console.log('qui', key)
       if (key !== 'supplyCounter') {
         allSupplies.push(parsedEvent)
       }
@@ -65,17 +64,12 @@ async function eventExists(key) {
 }
 
 async function insertSupply(value) {
-  console.log('Supply arrivato nel db:', value)
-
   const serializeProd = JSON.stringify({
     ...value
   })
-  console.log('supply serialized', serializeProd)
   await connect()
   try {
-    if (await eventExists(value.supplyId)) {
-      console.log('Il prodotto esiste già', value)
-    } else {
+    if (!(await eventExists(value.supplyId))) {
       console.log('Il prodotto non esiste, lo aggiungo')
     }
     await db.put(value.supplyId, serializeProd)
@@ -141,9 +135,9 @@ function close() {
   })
 }
 
-module.exports = {
+module.exports = exclusiveExports({
   insertSupply,
   createDbSupplies,
   getAllSupplies,
   deleteSupply
-}
+})

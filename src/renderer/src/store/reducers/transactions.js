@@ -45,7 +45,6 @@ export const deleteTransactionFromDB = createAsyncThunk(
 export const addTransactionToDB = createAsyncThunk(
   'transactions/addTransactionToDB',
   async (transaction, thunkAPI) => {
-    console.log('transaction in transactions slices:', transaction)
     try {
       await window.api.addTransactionToDB(transaction) // Assumi che questa chiamata salvi la transaction su LevelDB
       return transaction
@@ -59,10 +58,8 @@ export const addTransactionToDB = createAsyncThunk(
 export const fetchTransactionsByDate = createAsyncThunk(
   'transactions/fetchTransactionsByDate',
   async (date, thunkAPI) => {
-    console.log('date in store', date)
     try {
       const transactions = await window.api.getTransactionsByDate(date)
-      console.log('return transa in store', transactions)
       return transactions
     } catch (error) {
       return thunkAPI.rejectWithValue({ error: error.message })

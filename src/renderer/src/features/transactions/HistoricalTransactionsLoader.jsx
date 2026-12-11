@@ -32,7 +32,6 @@ const HistoricalTransactionsLoader = (user) => {
   // Funzione per aggiornare la data selezionata
   const handleDateChange = (e) => {
     const selected = e.target.value
-    console.log(selected)
     setSelectedDate(selected)
 
     dispatch(fetchTransactionsByDate(e.target.value))

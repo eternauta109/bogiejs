@@ -5,7 +5,6 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 export const fetchProducts = createAsyncThunk('products/fetchProducts', async (_, thunkAPI) => {
   try {
     const { allProducts, totalProduct } = await window.api.getProductsFromDB() // Assumiamo che window.api.getProductsFromDB() recuperi i prodotti da LevelDB
-    console.log('prod in slice', allProducts, totalProduct)
     return { allProducts, totalProduct }
   } catch (error) {
     return thunkAPI.rejectWithValue({ error: error.message })
@@ -16,7 +15,6 @@ export const fetchProducts = createAsyncThunk('products/fetchProducts', async (_
 export const addProductToDB = createAsyncThunk(
   'products/addProductToDB',
   async (product, thunkAPI) => {
-    console.log('addProductsToDb:', product)
     try {
       await window.api.addProductToDB(product) // Assumiamo che window.api.addProductToDB(product) aggiunga il prodotto a LevelDB
       return product
@@ -100,7 +98,6 @@ const productsSlice = createSlice({
         state.error = null
       })
       .addCase(updateProductInDB.fulfilled, (state, action) => {
-        console.log(state.products)
         state.loading = false
         const index = state.products.findIndex(
           (product) => product.idProduct === action.payload.idProduct

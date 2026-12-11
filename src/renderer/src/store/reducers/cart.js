@@ -18,7 +18,6 @@ const cartSlice = createSlice({
       // Arrotonda anche il totale a due decimali dopo l'aggiornamento
       state.total = Math.round((state.total + Number.EPSILON) * 100) / 100
 
-      console.log('total nello state e type', state.total, typeof state.total)
     },
     removeItem: (state, action) => {
       const index = state.items.findIndex((item) => item.salesId === action.payload)

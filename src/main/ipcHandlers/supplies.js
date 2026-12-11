@@ -3,7 +3,6 @@ const { insertSupply, getAllSupplies, deleteSupply } = require('../../database/s
 
 export function handleSuppliesIpc(ipcMain) {
   ipcMain.handle('addSupplyToDB', async (event, args) => {
-    console.log('MAIN: supplie da inserire in db', args)
     try {
       await insertSupply(args)
     } catch (error) {
@@ -22,7 +21,6 @@ export function handleSuppliesIpc(ipcMain) {
   })
 
   ipcMain.handle('deleteSupplyFromDB', async (_, args) => {
-    console.log('id supplie da cancellare in main', args)
     try {
       return await deleteSupply(args)
     } catch (error) {

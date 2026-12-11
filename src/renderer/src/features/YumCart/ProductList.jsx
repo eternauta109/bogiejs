@@ -17,7 +17,6 @@ const ProductList = ({ selectedShow, attendance }) => {
 
   // Gestisci il cambio di tab
   const handleTabChange = (event, newValue) => {
-    console.log(newValue)
     setSelectedTab(newValue)
   }
 
@@ -52,7 +51,6 @@ const ProductList = ({ selectedShow, attendance }) => {
       salesId: 'sales-' + uuidv4(),
       transactionDate: dateTrans.toISOString()
     }
-    console.log('newTransaction', newTransaction)
     dispatch(addItem(newTransaction))
   }
 
@@ -69,15 +67,12 @@ const ProductList = ({ selectedShow, attendance }) => {
     setBarCodeNotFound(true)
     if (e.key === 'Enter') {
       const findBarSupply = supplies.find((supply) => supply.codice === barcode)
-      console.log('find prod', findBarSupply)
       if (findBarSupply) {
         handleAddToCart(findBarSupply)
         setBarcode('') // Azzera l'input dopo aver trovato il prodotto
       } else {
         setBarCodeNotFound(false)
       }
-    } else {
-      console.log('tasto', e.target.value)
     }
   }
 

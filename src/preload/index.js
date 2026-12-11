@@ -18,8 +18,12 @@ const api = {
   getTransactionsFromDB,
   deleteTransactionFromDB,
   updateTransactionInDB,
+  previewArchiveTransactions,
+  archiveTransactions,
+  openArchiveFolder,
 
   login,
+  logout,
   addNewUser,
   getUsersFromDB,
   deleteThisManager,
@@ -46,7 +50,6 @@ if (process.contextIsolated) {
 //PRODUCTS
 //aggiungi prodotto
 async function addProductToDB(args) {
-  console.log('preload add products', args)
   try {
     const result = await ipcRenderer.invoke('addProductToDB', args)
     return result
@@ -57,7 +60,6 @@ async function addProductToDB(args) {
 }
 
 async function updateProductInDB(args) {
-  console.log('preload products update', args)
   try {
     const result = await ipcRenderer.invoke('addProductToDB', args)
     return result
@@ -68,7 +70,6 @@ async function updateProductInDB(args) {
 }
 
 async function deleteProductFromDB(args) {
-  console.log('preload delete products in preload', args)
   try {
     const result = await ipcRenderer.invoke('deleteProductFromDB', args)
     return result
@@ -91,7 +92,6 @@ async function getProductsFromDB() {
 //SUPPLIES
 //aggiungi supplie
 async function addSupplyToDB(args) {
-  console.log('preload add supplie', args)
   try {
     const result = await ipcRenderer.invoke('addSupplyToDB', args)
     return result
@@ -102,7 +102,6 @@ async function addSupplyToDB(args) {
 }
 
 async function updateSupplyInDB(args) {
-  console.log('preload products update', args)
   try {
     const result = await ipcRenderer.invoke('addSupplyToDB', args)
     return result
@@ -113,7 +112,6 @@ async function updateSupplyInDB(args) {
 }
 
 async function deleteSupplyFromDB(args) {
-  console.log('preload delete supplie in preload', args)
   try {
     const result = await ipcRenderer.invoke('deleteSupplyFromDB', args)
     return result
@@ -136,7 +134,6 @@ async function getSuppliesFromDB() {
 //TRANSACTIONS
 //aggiungi supplie
 async function addTransactionToDB(args) {
-  console.log('preload add supplie', args)
   try {
     const result = await ipcRenderer.invoke('addTransactionToDB', args)
     return result
@@ -147,7 +144,6 @@ async function addTransactionToDB(args) {
 }
 
 async function updateTransactionInDB(args) {
-  console.log('preload products update', args)
   try {
     const result = await ipcRenderer.invoke('addTransactionToDB', args)
     return result
@@ -158,7 +154,6 @@ async function updateTransactionInDB(args) {
 }
 
 async function deleteTransactionFromDB(args) {
-  console.log('preload delete supplie in preload', args)
   try {
     const result = await ipcRenderer.invoke('deleteTransactionFromDB', args)
     return result
@@ -188,10 +183,22 @@ async function getTransactionsByDate(date) {
   }
 }
 
+//ARCHIVIAZIONE TRANSAZIONI (solo admin, tm, manager: il controllo è nel main)
+async function previewArchiveTransactions(beforeDate) {
+  return await ipcRenderer.invoke('previewArchiveTransactions', beforeDate)
+}
+
+async function archiveTransactions(beforeDate) {
+  return await ipcRenderer.invoke('archiveTransactions', beforeDate)
+}
+
+async function openArchiveFolder(folder) {
+  return await ipcRenderer.invoke('openArchiveFolder', folder)
+}
+
 //PATH
 async function getPath() {
   const retPath = await ipcRenderer.invoke('getPath')
-  console.log('path in preload', retPath)
   return retPath
 }
 
@@ -204,6 +211,14 @@ async function login({ userName, password }) {
   } catch (error) {
     console.error('Errore in preload login:', error)
     throw error
+  }
+}
+
+async function logout() {
+  try {
+    await ipcRenderer.invoke('logout')
+  } catch (error) {
+    console.error('Errore in preload logout:', error)
   }
 }
 
@@ -220,7 +235,6 @@ async function addNewUser(user) {
 async function getUsersFromDB(user) {
   try {
     const users = await ipcRenderer.invoke('getUsersFromDB', user)
-    console.log('retunr users from preload', users)
     return users
   } catch (error) {
     console.error('Errore in preload getUsersFromDB:', error)
